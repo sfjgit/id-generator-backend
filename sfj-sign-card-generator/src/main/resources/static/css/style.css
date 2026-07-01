@@ -1,0 +1,383 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Cambria, Georgia, serif;
+    background: #f4f6f9;
+    padding: 20px;
+}
+
+.app-container {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+/* LEFT PANEL */
+
+.left-panel {
+    width: 320px;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.left-panel h2 {
+    margin-bottom: 20px;
+    color: #0a2d50;
+    font-size: 24px;
+}
+
+.left-panel label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #333;
+}
+
+.left-panel input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.left-panel button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+#downloadPngBtn {
+    background: #0d6efd;
+    color: white;
+}
+
+#downloadPngBtn:hover {
+    background: #0b5ed7;
+}
+
+#downloadPdfBtn {
+    background: #198754;
+    color: white;
+}
+
+#downloadPdfBtn:hover {
+    background: #157347;
+}
+
+/* Make Generate Bulk Cards button green to match PDF download */
+#generateBulkBtn {
+    background: #198754;
+    color: white;
+}
+
+#generateBulkBtn:hover {
+    background: #157347;
+}
+
+/* PREVIEW AREA */
+
+.preview-section{
+    flex:1;
+    overflow:auto;
+    padding:20px;
+}
+
+/* .card-scale{
+    width:900px;
+    overflow:hidden;
+} */
+
+/* EMPLOYEE CARD */
+
+.employee-card{
+    width:1600px;
+    height:860px;
+
+    padding-top:30px;
+    padding-bottom:30px;
+
+    transform:scale(0.80);
+    transform-origin:top left;
+
+    position:relative;
+}
+
+/* TOP AND BOTTOM BARS */
+
+.top-bar {
+    display: flex;
+    width: 100%;
+    height: 50px;
+    margin-top:30px;
+
+}
+
+.bottom-bar {
+    display: flex;
+    width: 100%; 
+    height: 50px;
+}
+
+.blue {
+    flex: 1;
+    background: #7aa7d2;
+}
+
+.green {
+    flex: 1;
+    background: #a9cb8b;
+}
+
+.yellow {
+    flex: 1;
+    background: #e7c17a;
+}
+
+/* MAIN CONTENT */
+
+.card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 60px 40px;
+    height: 500px;
+}
+
+/* PHOTO SECTION */
+
+.photo-container {
+    width: 450px;
+    display: flex;
+    justify-content: center;
+    margin-top: 120px;
+}
+
+.photo-container img {
+    width: 432px;
+    height: 540px;
+    object-fit: cover;
+    border: 2px solid #dddddd;
+    background: #fafafa;
+}
+
+/* DETAILS */
+
+.details-container {
+    flex: 1;
+    padding: 0 20px;
+    max-width: 900px;
+}
+
+.details-container h1 {
+    font-size: 58px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #111111;
+    margin-bottom: 20px;
+}
+
+.details-container h2 {
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #222222;
+    margin-bottom: 30px;
+}
+
+.gold-line {
+    width: 80%;
+    height: 4.5px;
+    background: #d8a128;
+    margin-bottom: 30px;
+}
+
+.company-info h3 {
+    font-size: 34px;
+    color: #0d2d50;
+    margin-bottom: 15px;
+}
+
+.company-info {
+    width: 100%;
+}
+
+.company-info p {
+    font-size: 30px;
+    line-height: 1.3;
+    color: #012d53;
+    margin-bottom: 8px;
+}
+
+/* SFJ LOGO */
+
+.logo-container {
+    width: 260px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.logo-container img {
+    width: 220px;
+    height: auto;
+}
+
+/* PARTNER LOGOS */
+
+.partner-logos {
+    /* height: 30px; */
+    display: flex;
+    justify-content: flex-end;
+    gap: 70px;
+    align-items: center;
+    padding: 0 80px;
+}
+
+/* .partner-logos img {
+    max-width: 250px;
+    max-height: 80px;
+    object-fit: contain;
+} */
+
+.partner-logos img {
+    object-fit: contain;
+}
+
+/* AWS */
+.partner-logos img:nth-child(1){
+    width:100px;
+}
+
+/* Microsoft */
+.partner-logos img:nth-child(2){
+    width:180px;
+    transform: translateY(-8px);
+}
+
+/* PeopleCert */
+.partner-logos img:nth-child(3){
+    width:160px;
+}
+
+/* PMP */
+.partner-logos img:nth-child(4){
+    width:90px;
+}
+
+/* Oracle */
+.partner-logos img:nth-child(5){
+    width:200px;
+}
+
+/* BOTTOM BAR */
+.bottom-bar {
+    position: absolute;
+    bottom: 60px;
+    left: 0;
+}
+
+/* CROP MODAL */
+
+.crop-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 1000;
+}
+
+.crop-modal.hidden {
+    display: none;
+}
+
+.crop-modal-content {
+    width: min(95vw, 980px);
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+}
+
+.crop-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.crop-modal-header h3 {
+    color: #0a2d50;
+    font-size: 20px;
+}
+
+.crop-modal-header p {
+    color: #666666;
+    font-size: 14px;
+}
+
+.crop-stage {
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f6f8fb;
+    max-height: 70vh;
+}
+
+.crop-stage img {
+    display: block;
+    max-width: 100%;
+}
+
+.crop-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.crop-actions button {
+    width: auto;
+    padding: 10px 16px;
+    margin-top: 0;
+}
+
+.crop-actions .secondary {
+    background: #e9ecef;
+    color: #333333;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1400px) {
+
+    .card-scale {
+        transform: scale(0.45);
+    }
+
+}
+
+@media (max-width: 1200px) {
+
+    .card-scale {
+        transform: scale(0.35);
+    }
+
+}

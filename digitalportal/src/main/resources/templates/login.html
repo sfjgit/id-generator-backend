@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SFJ Digital Portal - Secure Login">
+    <meta name="author" content="SFJ">
+    <title>Login - SFJ Digital Portal</title>
+    <link rel="stylesheet" th:href="@{/css/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/components.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <img th:src="@{/images/SFJ  - (Black).png}" alt="SFJ logo" class="logo-image" />
+                </div>
+                <h1 class="login-title">SFJ Digital Portal</h1>
+                <p class="login-subtitle">Secure access to SFJ applications</p>
+            </div>
+
+            <div th:if="${error}" class="login-alert login-alert-danger show" id="alertContainer">
+                <span th:text="${error}"></span>
+            </div>
+
+            <div th:if="${message}" class="login-alert login-alert-success show" id="alertContainer">
+                <span th:text="${message}"></span>
+            </div>
+
+            <form id="loginForm" th:action="@{/login}" method="post" class="login-form">
+                <div class="login-input-group">
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="login-input" 
+                        placeholder="Username" 
+                        required
+                        autocomplete="username"
+                        autofocus
+                    >
+                    <span class="login-input-icon">👤</span>
+                    <div class="login-error-message" id="usernameError"></div>
+                </div>
+
+                <div class="login-input-group">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="login-input" 
+                        placeholder="Password" 
+                        required
+                        autocomplete="current-password"
+                    >
+                    <span class="login-input-icon">🔒</span>
+                    <div class="login-error-message" id="passwordError"></div>
+                </div>
+
+                <button type="submit" id="loginButton" class="login-button">
+                    <span class="login-spinner" style="display: none;"></span>
+                    <span class="button-text">Sign In</span>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <p class="login-footer-text">
+                    SFJ Digital Portal<br>
+                    <small>© 2026 All Rights Reserved</small>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/common.js}"></script>
+    <script th:src="@{/js/login.js}"></script>
+</body>
+</html>

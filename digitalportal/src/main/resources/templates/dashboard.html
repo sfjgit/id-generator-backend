@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}">
+    <title>Dashboard - SFJ Digital Portal</title>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="header-left">
+                        <div class="header-logo">
+                            <img th:src="@{/images/SFJ  - (Black).png}" alt="SFJ logo" class="logo-image" />
+                        </div>
+                        <div class="header-title">
+                            <h1>SFJ Digital Portal</h1>
+                            <span>Enterprise Application Hub</span>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <div class="user-info">
+                            <div class="user-avatar">👤</div>
+                            <div class="user-details">
+                                <span class="user-name" th:text="${userName}">HR Administrator</span>
+                                <span class="user-role" th:text="${loggedInUser.role}">HR</span>
+                            </div>
+                        </div>
+                        <a th:if="${loggedInUser.role == 'SUPER_ADMIN' or loggedInUser.role == 'ADMIN' or loggedInUser.role == 'HR'}"
+                           th:href="@{/users}"
+                           class="logout-button user-management-button">
+                            <span>👥 User Management</span>
+                        </a>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" id="logoutButton" class="logout-button">
+                                <span>Logout</span>
+                                <span>→</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+            <div class="container">
+                <section class="welcome-section">
+                    <h2 class="welcome-title">Welcome back, <span th:text="${userName}">HR Administrator</span></h2>
+                    <p class="welcome-subtitle">Access all SFJ applications from one secure location</p>
+                </section>
+
+                <section class="applications-section">
+                    <h3 class="section-title">Available Applications</h3>
+
+                    <div class="applications-grid">
+                        <div th:each="app : ${applications}" th:if="${app.name != 'User Management'}" class="application-card">
+                            <div class="application-card-header">
+                                <div class="application-icon">
+                                    <img th:src="@{/images/card.png}"
+                                         alt="Application logo" />
+                                </div>
+                                <div class="application-info">
+                                    <h4 class="application-title" th:text="${app.name}">Application Name</h4>
+                                    <p class="application-description" th:text="${app.description}">Application description</p>
+                                </div>
+                            </div>
+                            <div class="application-footer">
+                                <a th:href="${app.url}" class="open-button" target="_blank">
+                                    Open Application
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+    <script th:src="@{/js/common.js}"></script>
+    <script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

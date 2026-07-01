@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}" th:with="title='User Details'"></head>
+<body>
+    <div class="dashboard-container">
+        <div class="container">
+            <section class="page-header mt-4 mb-4">
+                <div class="d-flex justify-between align-center">
+                    <div>
+                        <h1>User Details</h1>
+                        <p class="text-muted">View user details and account state.</p>
+                    </div>
+                    <a th:href="@{/users}" class="btn btn-secondary">Back to Users</a>
+                </div>
+            </section>
+
+            <section class="card" th:if="${user}">
+                <h2 th:text="${user.name}"></h2>
+                <p><strong>Username:</strong> <span th:text="${user.username}"></span></p>
+                <p><strong>Role:</strong> <span th:text="${user.role}"></span></p>
+                <p><strong>Status:</strong> <span th:text="${user.status}"></span></p>
+                <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+                <p><strong>Phone:</strong> <span th:text="${user.phone != null ? user.phone : '—'}"></span></p>
+                <p><strong>Department:</strong> <span th:text="${user.department != null ? user.department : '—'}"></span></p>
+                <p><strong>Created By:</strong> <span th:text="${user.createdBy}"></span></p>
+                <p><strong>Created At:</strong> <span th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy HH:mm')}" th:if="${user.createdAt != null}"></span><span th:unless="${user.createdAt != null}">—</span></p>
+
+                <div class="mt-4 d-flex gap-md">
+                    <a th:href="@{/users/edit/{id}(id=${user.id})}" class="btn btn-primary">Edit</a>
+                    <a th:href="@{/users}" class="btn btn-secondary">Back to Users</a>
+                </div>
+            </section>
+
+            <section th:unless="${user}" class="card">
+                <p>User not found.</p>
+                <a th:href="@{/users}" class="btn btn-secondary">Back to Users</a>
+            </section>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFJ Employee Card Generator</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+</head>
+<body>
+
+<div class="app-container">
+
+    <div class="left-panel">
+
+        <h2>SFJ Employee Card Generator</h2>
+
+        <!-- SINGLE CARD GENERATION -->
+
+        <label>Name</label>
+        <input type="text" id="nameInput" placeholder="Enter Name">
+
+        <label>Role</label>
+        <input type="text" id="roleInput" placeholder="Enter Role">
+
+        <label>Phone Number</label>
+        <input type="text" id="phoneInput" placeholder="Enter Phone">
+
+        <label>Photo</label>
+        <input type="file" id="photoInput" accept="image/*">
+
+        <button id="downloadPngBtn">Download PNG</button>
+        <button id="downloadPdfBtn">Download PDF</button>
+
+        <hr style="margin:25px 0;">
+
+        <!-- BULK GENERATION -->
+
+        <h3 style="margin-bottom:15px;">Bulk Card Generation</h3>
+
+        <label>Excel File</label>
+        <input type="file" id="excelFile" accept=".xlsx,.xls">
+
+        <button id="downloadSampleExcelBtn">Download Sample Excel</button>
+
+        <p style="font-size:12px; color:#666; margin-top:5px; margin-bottom:15px;">
+            Required Columns:
+            Name, Role, Phone, PhotoPath
+        </p>
+
+        <button id="generateBulkBtn">Generate Bulk Cards</button>
+
+        <div id="bulkStatus" style="margin-top:15px; color:#0d2d50; font-weight:600;"></div>
+
+    </div>
+
+    <div id="cropModal" class="crop-modal hidden" aria-hidden="true">
+        <div class="crop-modal-content">
+            <div class="crop-modal-header">
+                <h3>Adjust Photo</h3>
+                <p>Drag to reposition, zoom with the mouse wheel or touch, and apply when ready.</p>
+            </div>
+            <div class="crop-stage">
+                <img id="cropImage" alt="Photo crop preview">
+            </div>
+            <div class="crop-actions">
+                <button id="cropCancelBtn" class="secondary">Cancel</button>
+                <button id="cropApplyBtn">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="preview-section">
+        <div class="card-scale">
+            <div id="employeeCard" class="employee-card">
+                <div class="top-bar">
+                    <div class="blue"></div>
+                    <div class="green"></div>
+                    <div class="yellow"></div>
+                    <div class="blue"></div>
+                    <div class="green"></div>
+                    <div class="yellow"></div>
+                </div>
+                <div class="card-content">
+                    <div class="photo-container">
+                        <img id="previewPhoto">
+                    </div>
+                    <div class="details-container">
+                        <h1 id="previewName">Employee Name</h1>
+                        <h2 id="previewRole">Employee Role</h2>
+                        <div class="gold-line"></div>
+                        <div class="company-info">
+                            <h3>SFJ Business Solutions Pvt. Ltd</h3>
+                            <p>Uma Sree Dream World, Unit 2, B Block, 4th Floor,</p>
+                            <p>Hosur Main Road, Kudlu Gate, <b>Bengaluru, 560068</b></p>
+                            <p><b>Phone: <span id="previewPhone">+91XXXXXXXXXX</span></b> | www.sfjbs.com</p>
+                            <p>India | SG | UAE | US</p>
+                        </div>
+                    </div>
+                    <div class="logo-container">
+                        <img src="/images/sfj-logo.png" alt="SFJ Logo">
+                    </div>
+                </div>
+                <div class="partner-logos">
+                    <img src="/images/aws.png">
+                    <img src="/images/microsoft.png">
+                    <img src="/images/peoplecert.png">
+                    <img src="/images/pmp.png">
+                    <img src="/images/oracle.png">
+                </div>
+                <div class="bottom-bar">
+                    <div class="blue"></div>
+                    <div class="green"></div>
+                    <div class="yellow"></div>
+                    <div class="blue"></div>
+                    <div class="green"></div>
+                    <div class="yellow"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+const nameInput = document.getElementById("nameInput");
+const roleInput = document.getElementById("roleInput");
+const phoneInput = document.getElementById("phoneInput");
+const photoInput = document.getElementById("photoInput");
+const previewPhoto = document.getElementById("previewPhoto");
+const cropModal = document.getElementById("cropModal");
+const cropImage = document.getElementById("cropImage");
+const cropApplyBtn = document.getElementById("cropApplyBtn");
+const cropCancelBtn = document.getElementById("cropCancelBtn");
+const employeeCard = document.getElementById("employeeCard");
+
+let cropper = null;
+let pendingPhotoUrl = null;
+
+function destroyCropper() {
+    if(cropper){ cropper.destroy(); cropper = null; }
+    if(pendingPhotoUrl){ URL.revokeObjectURL(pendingPhotoUrl); pendingPhotoUrl = null; }
+}
+
+function hideCropModal() {
+    cropModal.classList.add("hidden");
+    cropModal.setAttribute("aria-hidden", "true");
+    cropImage.removeAttribute("src");
+    destroyCropper();
+}
+
+function waitForPhotoLoad(img) {
+    return new Promise(resolve => {
+        if(img.complete && img.naturalWidth){ resolve(); return; }
+        img.onload = resolve; img.onerror = resolve;
+    });
+}
+
+function waitForImageLoad(img) {
+    return new Promise(resolve => {
+        if (img.complete && img.naturalWidth) { resolve(); return; }
+        img.onload = resolve;
+        img.onerror = resolve;
+    });
+}
+
+function createExportClone() {
+    const clone = employeeCard.cloneNode(true);
+    clone.style.transform = "none";
+    clone.style.position = "absolute";
+    clone.style.left = "-9999px";
+    clone.style.top = "-9999px";
+    clone.style.transformOrigin = "top left";
+    clone.style.visibility = "visible";
+    clone.style.pointerEvents = "none";
+    clone.style.zIndex = "-9999";
+    const cardStyle = window.getComputedStyle(employeeCard);
+    const width = parseFloat(cardStyle.width) || employeeCard.offsetWidth || 1600;
+    const height = parseFloat(cardStyle.height) || employeeCard.offsetHeight || 860;
+    clone.style.width = width + "px";
+    clone.style.height = height + "px";
+    clone.style.boxSizing = "border-box";
+    document.body.appendChild(clone);
+
+    const originalImg = document.getElementById('previewPhoto');
+    const clonedImg = clone.querySelector('#previewPhoto');
+    if (originalImg && clonedImg) {
+        const cs = window.getComputedStyle(originalImg);
+        clonedImg.style.display = "block";
+        clonedImg.style.width = cs.width;
+        clonedImg.style.height = cs.height;
+        clonedImg.style.maxWidth = 'none';
+        clonedImg.style.maxHeight = 'none';
+        if (originalImg.crossOrigin) {
+            clonedImg.crossOrigin = originalImg.crossOrigin;
+        }
+        clonedImg.src = originalImg.src;
+
+        const photoWrapper = document.createElement('div');
+        photoWrapper.style.display = 'block';
+        photoWrapper.style.width = cs.width;
+        photoWrapper.style.height = cs.height;
+        photoWrapper.style.backgroundImage = `url("${originalImg.src}")`;
+        photoWrapper.style.backgroundSize = 'cover';
+        photoWrapper.style.backgroundPosition = cs.objectPosition || '50% 50%';
+        photoWrapper.style.backgroundRepeat = 'no-repeat';
+        photoWrapper.style.backgroundColor = cs.backgroundColor || '#fafafa';
+        photoWrapper.style.border = cs.border;
+        photoWrapper.style.borderRadius = cs.borderRadius;
+        photoWrapper.style.boxSizing = 'border-box';
+        if (clonedImg.parentNode) {
+            clonedImg.parentNode.replaceChild(photoWrapper, clonedImg);
+        }
+    }
+
+    return clone;
+}
+
+async function captureEmployeeCardCanvas() {
+    const clone = createExportClone();
+    await new Promise(requestAnimationFrame);
+    const width = Math.round(parseFloat(clone.style.width) || clone.offsetWidth);
+    const height = Math.round(parseFloat(clone.style.height) || clone.offsetHeight);
+    const canvas = await html2canvas(clone, {
+        scale: 3,
+        width: width,
+        height: height,
+        windowWidth: width,
+        windowHeight: height,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        imageTimeout: 0,
+        scrollX: 0,
+        scrollY: 0
+    });
+    document.body.removeChild(clone);
+    return canvas;
+}
+
+nameInput.addEventListener("input", () => { document.getElementById("previewName").innerText = nameInput.value || "Employee Name"; });
+roleInput.addEventListener("input", () => { document.getElementById("previewRole").innerText = roleInput.value || "Employee Role"; });
+phoneInput.addEventListener("input", () => { document.getElementById("previewPhone").innerText = phoneInput.value || "+91XXXXXXXXXX"; });
+
+photoInput.addEventListener("change", function () {
+    const file = this.files[0]; if(!file) return;
+    if(pendingPhotoUrl){ URL.revokeObjectURL(pendingPhotoUrl); }
+    pendingPhotoUrl = URL.createObjectURL(file);
+    cropModal.classList.remove("hidden"); cropModal.setAttribute("aria-hidden", "false"); cropImage.src = pendingPhotoUrl;
+    if(cropper){ cropper.destroy(); }
+    cropper = new Cropper(cropImage, { aspectRatio: 432 / 540, viewMode: 1, dragMode: "move", responsive: true, restore: false, guides: true, center: true, highlight: true, background: false, cropBoxMovable: false, cropBoxResizable: false, toggleDragModeOnDblclick: false, autoCropArea: 1, wheelZoomRatio: 0.1, zoomOnWheel: true });
+});
+
+cropCancelBtn.addEventListener("click", hideCropModal);
+cropModal.addEventListener("click", function (event) { if(event.target === cropModal){ hideCropModal(); } });
+
+cropApplyBtn.addEventListener("click", async function () {
+    if(!cropper) return;
+    const canvas = cropper.getCroppedCanvas({ width: 432, height: 540, imageSmoothingEnabled: true, imageSmoothingQuality: "high" });
+    const cropDataUrl = canvas.toDataURL("image/png");
+    previewPhoto.src = cropDataUrl; await waitForPhotoLoad(previewPhoto); hideCropModal();
+});
+
+document.getElementById("downloadPngBtn").addEventListener("click", async function(){
+    if(previewPhoto.src){ await waitForPhotoLoad(previewPhoto); }
+    const canvas = await captureEmployeeCardCanvas();
+    const link = document.createElement("a"); link.download = "employee-card.png"; link.href = canvas.toDataURL("image/png"); link.click();
+});
+
+document.getElementById("downloadPdfBtn").addEventListener("click", async function(){
+    if(previewPhoto.src){ await waitForPhotoLoad(previewPhoto); }
+    const canvas = await captureEmployeeCardCanvas();
+    const imgData = canvas.toDataURL("image/png");
+    const { jsPDF } = window.jspdf; const pdf = new jsPDF("landscape","mm","a4");
+    const cardRatio = canvas.width / canvas.height; const pdfWidth = 287; const pdfHeight = pdfWidth / cardRatio;
+    pdf.addImage(imgData, "PNG", 5, 5, pdfWidth, pdfHeight); pdf.save("employee-card.pdf");
+});
+
+/* ===================================
+   BULK CARD GENERATION
+=================================== */
+
+document.getElementById("generateBulkBtn").addEventListener("click", async function(){
+    const excelFile = document.getElementById("excelFile").files[0];
+    if(!excelFile){ alert("Please select Excel file"); return; }
+    const formData = new FormData(); formData.append("excelFile", excelFile);
+    try{
+        const response = await fetch("/api/cards/generate-bulk", { method:"POST", body:formData });
+        if(!response.ok){ const errorText = await response.text(); throw new Error(errorText || response.statusText); }
+        const employees = await response.json();
+        if(!employees.length){ alert("No employees found"); return; }
+        const zip = new JSZip();
+        for(const employee of employees){
+            document.getElementById("previewName").innerText = employee.name;
+            document.getElementById("previewRole").innerText = employee.role;
+            document.getElementById("previewPhone").innerText = employee.phone;
+            const photoUrl = "/api/photo?path=" + encodeURIComponent(employee.photoPath);
+            await new Promise((resolve, reject) => { const img = document.getElementById("previewPhoto"); img.onload = () => resolve(); img.onerror = () => reject(new Error("Photo failed to load: " + employee.photoPath)); img.src = photoUrl; });
+            const canvas = await captureEmployeeCardCanvas();
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+            zip.file(employee.name + ".png", blob);
+        }
+        const zipBlob = await zip.generateAsync({ type:"blob" });
+        const link = document.createElement("a"); link.href = URL.createObjectURL(zipBlob); link.download = "employee-cards.zip"; link.click();
+        alert(employees.length + " cards generated successfully");
+    }
+    catch(error){ console.error(error); alert("Error : " + error.message); }
+});
+
+document.getElementById("downloadSampleExcelBtn").addEventListener("click", function(){ window.location.href = "/api/sample-excel"; });
+
+</script>
+
+</body>
+</html>

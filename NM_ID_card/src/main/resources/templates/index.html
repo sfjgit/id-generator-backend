@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>SFJ ID Card Generator</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <div class="left-panel">
+
+        <h2>SFJ ID Card Generator</h2>
+
+        <label>Name</label>
+        <input type="text" id="nameInput">
+
+        <label>Email</label>
+        <input type="text" id="emailInput">
+
+        <label>Phone</label>
+        <input type="text" id="phoneInput">
+
+        <label>Course</label>
+        <input type="text" id="courseInput">
+
+        <label>Photo</label>
+        <input
+                type="file"
+                id="photoInput"
+                accept="image/*">
+
+        <button id="downloadPngBtn">
+            Download PNG
+        </button>
+
+        <button id="downloadPdfBtn">
+            Download PDF
+        </button>
+
+    </div>
+
+    <div class="preview-section">
+
+        <div id="idCard" class="id-card">
+
+            <img
+                    class="template-image"
+                    src="/images/template.png">
+
+            <img
+                    id="previewPhoto"
+                    class="employee-photo">
+
+            <div
+                    id="previewName"
+                    class="employee-name">
+                EMPLOYEE NAME
+            </div>
+
+            <div
+                    id="previewEmail"
+                    class="employee-email">
+                Email
+            </div>
+
+            <div
+                    id="previewPhone"
+                    class="employee-phone">
+                Phone
+            </div>
+
+            <div
+                    id="previewCourse"
+                    class="employee-course">
+                Course
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div id="cropModal" class="crop-modal">
+
+    <div class="crop-box">
+
+        <img id="cropImage">
+
+        <button id="applyCropBtn">
+            Apply Crop
+        </button>
+
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+<script src="/js/script.js"></script>
+
+</body>
+
+</html>

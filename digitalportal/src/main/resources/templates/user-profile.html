@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}" th:with="title='My Profile'"></head>
+<body>
+    <div class="dashboard-container">
+        <div class="container">
+            <section class="page-header mt-4 mb-4">
+                <div class="d-flex justify-between align-center">
+                    <div>
+                        <h1>My Profile</h1>
+                        <p class="text-muted">View your account profile details.</p>
+                    </div>
+                    <a th:href="@{/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="grid-2 gap-lg">
+                    <div>
+                        <p><strong>Name:</strong> <span th:text="${user.name}"></span></p>
+                        <p><strong>Username:</strong> <span th:text="${user.username}"></span></p>
+                        <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+                        <p><strong>Phone:</strong> <span th:text="${user.phone != null ? user.phone : '—'}"></span></p>
+                    </div>
+                    <div>
+                        <p><strong>Department:</strong> <span th:text="${user.department != null ? user.department : '—'}"></span></p>
+                        <p><strong>Role:</strong> <span th:text="${user.role}"></span></p>
+                        <p><strong>Status:</strong> <span th:text="${user.status}"></span></p>
+                        <p><strong>Last Login:</strong> <span th:text="${user.lastLogin != null ? #dates.format(user.lastLogin, 'dd MMM yyyy HH:mm') : '—'}"></span></p>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-md">
+                    <a th:href="@{/users/change-password}" class="btn btn-primary">Change Password</a>
+                </div>
+            </section>
+
+            <section th:if="${param.passwordChanged}" class="alert alert-success mt-4">Password updated successfully.</section>
+        </div>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</body>
+</html>

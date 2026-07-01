@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}" th:with="title='Edit User'"></head>
+<body>
+    <div class="dashboard-container">
+        <div class="container">
+            <section class="page-header mt-4 mb-4">
+                <div class="d-flex justify-between align-center">
+                    <div>
+                        <h1>Edit User</h1>
+                        <p class="text-muted">Update user account details.</p>
+                    </div>
+                    <a th:href="@{/users}" class="btn btn-secondary">Back to Users</a>
+                </div>
+            </section>
+
+            <section class="card">
+                <form th:action="@{/users/edit/{id}(id=${updateUserDto.id})}" th:object="${updateUserDto}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+                    <div class="form-group">
+                        <label class="form-label" for="name">Name</label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="Employee name" />
+                        <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="Email address" />
+                        <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone</label>
+                        <input type="text" id="phone" th:field="*{phone}" class="form-control" placeholder="Phone number" />
+                        <div class="text-danger" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="department">Department</label>
+                        <input type="text" id="department" th:field="*{department}" class="form-control" placeholder="Department" />
+                        <div class="text-danger" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="role">Role</label>
+                        <select id="role" th:field="*{role}" class="form-control">
+                            <option value="">Select role</option>
+                            <option th:each="role : ${roles}" th:value="${role}" th:text="${role}"></option>
+                        </select>
+                        <div class="text-danger" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="status">Status</label>
+                        <select id="status" th:field="*{status}" class="form-control">
+                            <option value="">Select status</option>
+                            <option th:each="status : ${statuses}" th:value="${status}" th:text="${status}"></option>
+                        </select>
+                        <div class="text-danger" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profileImage">Profile Image URL</label>
+                        <input type="text" id="profileImage" th:field="*{profileImage}" class="form-control" placeholder="Optional profile image URL" />
+                    </div>
+                    <div class="d-flex justify-between gap-md">
+                        <button type="submit" class="btn btn-primary">Update User</button>
+                        <a th:href="@{/users}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </section>
+        </div>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</body>
+</html>
